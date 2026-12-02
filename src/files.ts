@@ -1,17 +1,11 @@
-import { globby } from "globby";
+import { globby } from 'globby';
 
-import type { ResolvedConfig } from "./config";
+import type { ResolvedConfig } from './config';
 
 // @ai codex:other
-const BUILT_IN_IGNORES = [
-  "**/.git/**",
-  "**/build/**",
-  "**/coverage/**",
-  "**/dist/**",
-  "**/node_modules/**",
-];
+const BUILT_IN_IGNORES = ['**/.git/**', '**/build/**', '**/coverage/**', '**/dist/**', '**/node_modules/**'];
 
-export async function findCandidateFiles(root: string, config: ResolvedConfig): Promise<string[]> {
+export async function findCandidateFiles(root: string, config: ResolvedConfig): Promise<Array<string>> {
   const files = await globby(config.fileTypes, {
     absolute: true,
     cwd: root,

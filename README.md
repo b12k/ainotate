@@ -54,10 +54,10 @@ Configuration is loaded with Cosmiconfig. Supported locations include an
 
 ```yaml
 fileTypes:
-  - "**/*.{ts,tsx,js,jsx}"
-  - "!**/*.generated.ts"
+  - '**/*.{ts,tsx,js,jsx}'
+  - '!**/*.generated.ts'
 ignore:
-  - "**/fixtures/**"
+  - '**/fixtures/**'
 ```
 
 - `fileTypes` contains Globby patterns relative to the scan target. When
@@ -83,14 +83,32 @@ not contribute to total lines.
 
 ## Development
 
+Use Node.js 26 (`.nvmrc`) and the pnpm version pinned in `package.json`.
+
 ```sh
-pnpm build
-pnpm test
+pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Rslib builds the ESM CLI and declarations. Rstest runs unit, integration, and
-built-executable smoke tests. Oxlint checks the code and Oxfmt enforces
-formatting.
+`pnpm check` runs type checking, Oxlint, Oxfmt, and the Rstest suite, including
+smoke tests against the Rslib build. GitHub runs the same checks on Linux, macOS,
+and Windows.
+
+<!-- @end-ai -->
+
+<!-- @ai opencode:gpt-6-2-sol -->
+
+## Releases
+
+The Release workflow publishes through npm trusted publishing. For the first
+release, run `pnpm check` and `npm publish` from a clean checkout. When a
+releasable commit (`fix:` or `feat:`) is ready, configure the
+[npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for
+`b12k/ainotate` and `release.yml` with permission to run `npm publish`. Set the
+GitHub Actions variable `NPM_PUBLISH_ENABLED` to `true` and run **Release**
+for the new commit on `master` within two days to validate the connection.
+
+Telegram notifications use the optional `TELEGRAM_BOT_TOKEN` and
+`TELEGRAM_CHAT_ID` Actions secrets.
 
 <!-- @end-ai -->

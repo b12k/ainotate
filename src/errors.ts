@@ -1,24 +1,26 @@
-import type { AinotateErrorCode, Diagnostic } from "./types";
+import type { AinotateErrorCode, Diagnostic } from './types';
 
 // @ai codex:other
-export class AinotateError extends Error {
-  readonly code: AinotateErrorCode;
-  readonly diagnostics: Diagnostic[];
+class AinotateError extends Error {
+  public readonly code: AinotateErrorCode;
+  public readonly diagnostics: Array<Diagnostic>;
 
-  constructor(
+  public constructor(
     code: AinotateErrorCode,
     message: string,
-    diagnostics: Diagnostic[] = [],
+    diagnostics: Array<Diagnostic> = [],
     options?: ErrorOptions,
   ) {
     super(message, options);
-    this.name = "AinotateError";
+    this.name = 'AinotateError';
     this.code = code;
     this.diagnostics = diagnostics;
   }
 }
 
-export function errorMessage(error: unknown): string {
+function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
+
+export { AinotateError, errorMessage };
 // @end-ai
