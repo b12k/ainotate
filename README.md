@@ -101,11 +101,12 @@ and Windows.
 ## Releases
 
 The Release workflow publishes through npm trusted publishing. For the first
-release, publish the package from a clean checkout, then configure the
+release, run `pnpm check` and `npm publish` from a clean checkout. When a
+releasable commit (`fix:` or `feat:`) is ready, configure the
 [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for
 `b12k/ainotate` and `release.yml` with permission to run `npm publish`. Set the
-GitHub Actions variable `NPM_PUBLISH_ENABLED` to `true` and dispatch **Release**
-on `master` within two days to validate the connection.
+GitHub Actions variable `NPM_PUBLISH_ENABLED` to `true` and run **Release**
+for the new commit on `master` within two days to validate the connection.
 
 Telegram notifications use the optional `TELEGRAM_BOT_TOKEN` and
 `TELEGRAM_CHAT_ID` Actions secrets.
