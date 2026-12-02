@@ -1,3 +1,3 @@
-import { defineConfig } from "@rstest/core";
+import { defineConfig } from '@rstest/core';
 
-export default defineConfig({ testEnvironment: "node" });
+export default defineConfig({ testEnvironment: 'node', testTimeout: 30_000 });

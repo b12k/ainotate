@@ -1,4 +1,5 @@
-import { runCli } from "./cli";
+#!/usr/bin/env node
+import { runCli } from './cli';
 
 // @ai codex:other
 process.exitCode = await runCli();

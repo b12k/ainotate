@@ -3,6 +3,7 @@
   "compilerOptions": {
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
+    "checkJs": true,
     "declaration": true,
     "erasableSyntaxOnly": true,
     "exactOptionalPropertyTypes": true,
@@ -12,16 +13,20 @@
     "target": "esnext",
     "moduleDetection": "force",
     "moduleResolution": "bundler",
+    "noEmit": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
     "noUncheckedSideEffectImports": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "skipLibCheck": true,
     "strict": true,
     "types": ["node"],
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests", "*.config.ts"]
+  "include": ["**/*", ".github/**/*", ".release-it.ts"],
+  "exclude": ["coverage", "dist"]
 }
