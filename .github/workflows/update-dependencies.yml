@@ -18,6 +18,7 @@ env:
 jobs:
   update:
     name: Update dependencies
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
 
     steps:
@@ -47,7 +48,6 @@ jobs:
           fi
 
       - name: Update
-        id: update
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm deps:update && pnpm deps:check
 
@@ -55,7 +55,7 @@ jobs:
         if: always()
         id: changes
         run: |
-          if git diff --quiet -- package.json; then
+          if git diff --quiet -- package.json pnpm-lock.yaml; then
             echo "updated=false" >> "$GITHUB_OUTPUT"
           else
             echo "updated=true" >> "$GITHUB_OUTPUT"
@@ -64,7 +64,9 @@ jobs:
       - name: Verify updates
         if: ${{ !cancelled() && steps.changes.outputs.updated == 'true' }}
         id: verify
-        run: pnpm deps:update:doctor
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm deps:update:doctor
 
       - name: Setup SSH key
         if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
@@ -72,10 +74,11 @@ jobs:
         uses: shimataro/ssh-key-action@v2
         with:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          known_hosts: github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          known_hosts: github.com
 
       - name: Commit
         if: ${{ !cancelled() && steps.ssh.outcome == 'success' }}
+        id: commit
         env:
           GIT_USER_EMAIL: ${{ vars.GIT_USER_EMAIL }}
           GIT_USER_NAME: ${{ vars.GIT_USER_NAME }}
@@ -88,7 +91,7 @@ jobs:
           git push --no-verify
 
       - name: Notify updated
-        if: steps.changes.outputs.updated == 'true'
+        if: success() && steps.commit.outcome == 'success'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -102,14 +105,14 @@ jobs:
         run: pnpm ga:notify info "[${GITHUB_REPOSITORY}] Dependencies not changed."
 
       - name: Notify warning
-        if: failure() && steps.changes.outputs.updated == 'true'
+        if: failure() && steps.commit.outcome == 'success'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: pnpm ga:notify warning "[${GITHUB_REPOSITORY}] Dependencies partially updated."
 
       - name: Notify error
-        if: failure() && steps.changes.outputs.updated == 'false'
+        if: failure() && steps.commit.outcome != 'success'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
