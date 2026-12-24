@@ -28,5 +28,5 @@
     "verbatimModuleSyntax": true
   },
   "include": ["**/*", ".github/**/*", ".release-it.ts"],
-  "exclude": ["coverage", "dist"]
+  "exclude": ["coverage", "dist", "doc_build"]
 }
